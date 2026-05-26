@@ -90,7 +90,7 @@ python data_processing//process_fna_taxonomy.py \
 ### Step 1: Convert to JSON format
 
 ```bash
-python data_processing/ocessing/process_data_memEffi.py "./data/output_step1.txt" "./data/output_step2.json"
+python data_processing/process_data_memEffi.py "./data/output_step1.txt" "./data/output_step2.json"
 ```
 
 This step also generates `species_mapping.json`, which contains the species-to-ID mapping and full taxonomic information for each species.
