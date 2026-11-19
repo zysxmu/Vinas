@@ -1,2 +1,19 @@
-data/
-data/output_step3.json
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Training outputs and checkpoints
+*.ckpt
+*.safetensors
+model_ckpt/
+models_attn/
+wandb/
+*.log
+
+# Generated datasets and caches
+data/output_step*.json
+data/tmp_class_data/
+vinas_gpt/data/
+paper/output/

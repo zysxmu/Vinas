@@ -1,207 +1,63 @@
-# NuWa-Attn: mRNA Language Model with Block Attention Residuals
+# Vinas
 
-## 1. Basic Information
+Code and selected result tables for *Learning the language of viral coding sequences with Vinas*.
 
-### Project Overview
-An mRNA sequence pre-training model based on the NUWA architecture, integrating  attention residual mechanism.
+Vinas contains two complementary viral coding-sequence language models:
 
-**Key Features:**
-- Species embedding fusion (BioBERT + SciBERT)
-- Block Attention Residual Module implementation
-- Multi-GPU distributed training support (DDP)
-- Dynamic MLM probability (linearly increasing from 0.15 to 0.5)
+- **Vinas-BERT**, an encoder model with block-attention residuals and taxonomic context.
+- **Vinas-GPT**, a species-conditioned autoregressive model with an independent supervised fine-tuning stage.
 
-### Requirements
-- Python 3.10 or higher
-- CUDA 12.0 or higher (if using GPU)
-- Recommended GPU memory ≥ 16GB (for base model)
+## Repository structure
 
-### Installation
+| Path | Contents |
+| --- | --- |
+| `source/` | Vinas-BERT model, data loader and pre-training entry point |
+| `data_processing/` | Vinas-BERT preprocessing and taxonomic embedding utilities |
+| `vinas_gpt/` | Vinas-GPT architecture, pre-training, fine-tuning and data preparation code |
+| `paper/` | Selected manuscript result tables, analysis code and Figure 2 plotting script |
+| `MODEL_WEIGHTS.md` | Checkpoint identities and publication status |
+
+## Installation
+
+Vinas-BERT and Vinas-GPT use separate dependency files because they were developed in different training environments.
 
 ```bash
-conda create -n nuwa_env python=3.10
-conda activate nuwa_env
-
-# Install dependencies
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## 2. Usage
-
-### Basic Command (2 GPUs, nohup background)
+For Vinas-GPT:
 
 ```bash
-export CUDA_VISIBLE_DEVICES=6,7
-export TOKENIZERS_PARALLELISM=false
-
-nohup torchrun --nproc_per_node=2 --master_port=29599 source/pretrain_block_attn.py \
-    --train_data_path output_step3.json \
-    --model_dir ./models_attn \
-    --biobert_embeddings_path data/species_embeddings_biobert.pt \
-    --scibert_embeddings_path data/species_embeddings_scibert.pt \
-    --embedding_fusion mean \
-    --num_train_epochs 100 \
-    --learning_rate 1e-4 \
-    --warmup_steps 10000 \
-    --batch_size 16 \
-    --max_length 1024 \
-    --log_steps 50 \
-    --save_steps_factor 0.1 \
-    --eval_steps_factor 20 \
-    --val_ratio 0.2 \
-    --test_ratio 0.1 \
-    2>&1 | tee train.log
+pip install -r vinas_gpt/requirements-server.txt
 ```
-## 3. Model Saving Path
-After training, the model is saved in the directory specified by --model_dir:
 
-- **Final Model**: Saved in `{model_dir}/final_model/`
-  - `pytorch_model.bin`: Model weights
-  - `config.json`: Model configuration
-  - `tokenizer.json`: Tokenizer file
+## Vinas-BERT
 
-- **Checkpoints** (if `--save_steps_factor` is set): Saved in `{model_dir}/checkpoint-{step}/`
-
-## 4. Data Preparation
-
-The training data format is JSON organized by species (see section 5). To prepare this JSON file from raw genome data, follow the steps below:
-<!-- 
-### Step 1: Extract sequences and taxonomy
+The Vinas-BERT implementation is in `source/`. The pre-training entry point is:
 
 ```bash
-python data_processing/process_fna_taxonomy.py <input_dir> <output_file> <taxonomy_csv>
+python source/pretrain_block_attn.py --help
 ```
 
-**Arguments:**
-| Argument | Description |
-|---|---|
-| `input_dir` | Directory containing `.fna` files |
-| `output_file` | Output TXT file path |
-| `taxonomy_csv` | CSV file with taxonomy info (columns: Accession, Tax_ID, superkingdom, kingdom, phylum, class, order, family, genus, species, Strain) |
+The preprocessing utilities in `data_processing/` build the sequence input and the aligned taxonomic embeddings used during pre-training.
 
-**Example:**
-```bash
-python data_processing//process_fna_taxonomy.py \
-    /path/to/your/data \
-    /path/to/your/output_step1.txt \
-    /path/to/your/filtered_species.csv
-``` -->
+## Vinas-GPT
 
-### Step 1: Convert to JSON format
+The Vinas-GPT implementation and its two-stage training workflow are documented in `vinas_gpt/README.md`. The production configurations are:
 
-```bash
-python data_processing/process_data_memEffi.py "./data/output_step1.txt" "./data/output_step2.json"
-```
+- `vinas_gpt/config/train_gptvirus_medium.py` for pre-training.
+- `vinas_gpt/config/train_gptvirus_sft.py` for supervised fine-tuning.
 
-This step also generates `species_mapping.json`, which contains the species-to-ID mapping and full taxonomic information for each species.
+## Manuscript results
 
-### Step 2: Extract species embeddings (SciBERT + BioBERT)
+The `paper/` directory contains selected aggregate results and the analysis code currently available for the manuscript. Dataset provenance and evaluation details are documented there and in the supplementary information.
 
-Uses the `species_mapping.json` from Step 2 to encode taxonomic information as dense vectors. Embeddings are aligned with the species IDs from Step 2.
+## Models and data
 
-```bash
-# Optional: use HuggingFace mirror if the Hub is inaccessible
-export HF_ENDPOINT=https://hf-mirror.com
+Model checkpoints and pre-training corpora are not stored in the Git history. Checkpoint sizes and SHA-256 identities are listed in `MODEL_WEIGHTS.md`. Data redistribution remains subject to the terms of the original resources.
 
-python data_processing//extract_taxo_embeddings.py \
-    ./data/species_mapping.json \
-    --output_dir ./data \
-    --cache_dir ./models \
-    --device cuda
-```
+## Citation
 
-**Output:**
-| File | Description |
-|---|---|
-| `data/species_embeddings_scibert.pt` | (N, 768) SciBERT mean-pooled embeddings |
-| `data/species_embeddings_biobert.pt` | (N, 768) BioBERT mean-pooled embeddings |
-| `data/species_metadata.csv` | Species-to-ID correspondence for verification |
-
-**How it works:**
-- Reads `species_mapping.json` (no re-scanning of raw data)
-- Constructs a multi-sentence natural language description for each species:
-  > Escherichia phage K1H is a virus classified within the Kagunavirus genus. It belongs to the Caudoviricetes class of the Uroviricota phylum. This virus is a member of the Viruses kingdom.
-- Encodes descriptions with SciBERT and BioBERT using **mean pooling**
-- Saves embeddings in the same alphabetical order as `CLASS_TO_ID` from Step 2, so `embeddings[CLASS_TO_ID["species_name"]]` indexes correctly
-
-**Usage in training:**
-```bash
---biobert_embeddings_path data/species_embeddings_biobert.pt \
---scibert_embeddings_path data/species_embeddings_scibert.pt
-```
-
-### Step 3: Final processing
-
-```bash
-python data_processing/process_data_class2rna_memEffi.py \
-    ./data/output_step2.json \
-    ./data/output_step3.json \
-    --tmp_dir tmp_class_data
-```
-
-The final output_step3.json is ready for pretraining.
-
-Alternative: Use preprocessed data
-If you already have a JSON file in the correct format (species ID as key, codon sequences as values, space-separated codons), you can skip the steps above and directly use it for training.
-
-
-## 5. Data Loading
-
-### Data Format
-
-The data file is in JSON format, organized by species:
-
-```json
-{
-  "9606": [
-    "AUG GCU UCA AAG CCU",
-    "AUG GCA UCU AAA CCA"
-  ],
-  "10090": [
-    "AUG GCU UCA AAA CCU"
-  ]
-}
-```
-
-- **Key**: NCBI Taxonomy ID (e.g., 9606 = Human, 10090 = Mouse)
-- **Value**: List of codon sequences
-- **Sequence Format**: Codons must be space-separated, e.g., `"AUG GCU UCA"`
-
-### Data Loading Process
-
-The code automatically performs the following steps:
-
-```python
-# 1. Load JSON file
-with open(data_path, "r") as f:
-    class_seq_dict = json.load(f)
-
-# 2. Iterate over species
-for species_id, sequences in class_seq_dict.items():
-    # 3. Randomly shuffle sequences for this species
-    random.shuffle(sequences)
-    
-    # 4. Filter out species with insufficient sequences
-    if len(sequences) < 40:
-        continue  # Skip this species
-    
-    # 5. Split into train/val/test sets
-    n = len(sequences)
-    n_val = int(n * val_ratio)   # 20% validation
-    n_test = int(n * test_ratio)  # 10% test
-    n_train = n - n_val - n_test
-    
-    train_dict[species_id] = sequences[:n_train]
-    val_dict[species_id] = sequences[n_train:n_train + n_val]
-    test_dict[species_id] = sequences[n_train + n_val:]
-```
-
-### Modifying the Filter Threshold
-
-To change the filtering condition, modify the corresponding line in the code:
-
-```python
-# In the load_and_split_data function
-if n < 40:  # Change 40 to another value, e.g., 200 or 100
-    continue
-**Note**: The filter threshold 40 ensures each species has enough samples for validation (20%) and test (10%) splits (40 × 0.2 = 8 ≥ 4, 40 × 0.1 = 4 ≥ 4).
+Citation metadata are provided in `paper/CITATION.cff`.
