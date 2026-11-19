@@ -13,7 +13,7 @@ wandb/
 *.log
 
 # Generated datasets and caches
-data/output_step*.json
-data/tmp_class_data/
+vinas_bert/data/output_step*.json
+vinas_bert/data/tmp_class_data/
+vinas_bert/data/species_embeddings_*.pt
 vinas_gpt/data/
-paper/output/
