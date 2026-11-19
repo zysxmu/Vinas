@@ -1,4 +1,4 @@
-# Official code for Vinas: Learning the language of viral coding sequences with Vinas
+# Code for Vinas: Learning the language of viral coding sequences with Vinas
 
 Vinas is a viral coding-sequence foundation-model framework with two
 complementary components:
