@@ -1,0 +1,6 @@
+model,cmv_rmse,rep_rmse
+Statistical random forest,1.584560,1.950710
+Reference: forest + protein,1.569207,1.931765
+Reference + Vinas-BERT,1.569896,1.932092
+Reference + Vinas-GPT,1.554735,1.910676
+Reference + Vinas-BERT + Vinas-GPT,1.555459,1.911136
