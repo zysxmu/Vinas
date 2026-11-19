@@ -1,0 +1,10 @@
+numpy<2
+transformers
+datasets
+tiktoken
+wandb
+tqdm
+pyyaml
+pandas
+scipy
+scikit-learn
