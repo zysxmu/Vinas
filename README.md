@@ -14,7 +14,6 @@ complementary components:
 | --- | --- |
 | [`vinas_bert/`](vinas_bert/) | Vinas-BERT preprocessing, model architecture and pre-training |
 | [`vinas_gpt/`](vinas_gpt/) | Vinas-GPT preprocessing, pre-training, fine-tuning and generation |
-| [`MODEL_WEIGHTS.md`](MODEL_WEIGHTS.md) | Checkpoint identities and SHA-256 digests |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata |
 
 The two model families use separate environments and entry points. Detailed
@@ -22,13 +21,6 @@ instructions are provided in their respective directories:
 
 - [Vinas-BERT documentation](vinas_bert/README.md)
 - [Vinas-GPT documentation](vinas_gpt/README.md)
-
-## Checkpoints
-
-The verified Vinas-BERT and Vinas-GPT base-checkpoint identities are listed in
-[`MODEL_WEIGHTS.md`](MODEL_WEIGHTS.md). The files are not stored in Git history
-because of their size. Download locations and task-specific checkpoint
-manifests will be added with the final model archive.
 
 ## Citation
 
