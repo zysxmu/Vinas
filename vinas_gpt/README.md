@@ -46,13 +46,24 @@ The Figure 1 generation and control workflows are provided in
 `scripts/generate_figure1_sequences.py`, `scripts/prepare_figure1_controls.py`
 and `scripts/run_figure1_esmfold.py`.
 
+```bash
+CUDA_VISIBLE_DEVICES=0 python scripts/generate_figure1_sequences.py \
+  --checkpoint /path/to/vinas_gpt_checkpoint.pt \
+  --meta /path/to/meta.pkl \
+  --taxonomy-data /path/to/pretraining_taxonomy.csv \
+  --output-dir artifacts/figure1/generated \
+  --samples-per-realm 100 \
+  --device cuda
+```
+
 ## Training
 
 The production pre-training configuration is `config/train_gptvirus_medium.py`. The fine-tuning configuration is `config/train_gptvirus_sft.py`; every fine-tuning task is initialized independently from the same pre-trained checkpoint.
 
 ```bash
-bash scripts/run_pretrain.sh
-bash scripts/run_sft.sh <dataset_name> <run_name>
+CUDA_VISIBLE_DEVICES=0 NPROC_PER_NODE=1 bash scripts/run_pretrain.sh
+CUDA_VISIBLE_DEVICES=0 NPROC_PER_NODE=1 \
+  bash scripts/run_sft.sh <dataset_name> <run_name>
 ```
 
 The original GPTVirus implementation is maintained in `SWF-hao/GPTVirus`. The files in this directory collect the manuscript-relevant training path in one place. The original MIT license is retained in `LICENSE`.
