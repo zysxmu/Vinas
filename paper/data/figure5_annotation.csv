@@ -20,6 +20,6 @@ contamination,deduplicated,Vinas-BERT,80.97,0.439
 lifestyle,deduplicated,Mistral-DNA-138M,56.81,0.158
 lifestyle,deduplicated,Mistral-DNA-422M,64.93,0.313
 lifestyle,deduplicated,ViraLM,64.52,0.495
-lifestyle,deduplicated,DNABERT-2-117M,64.41,0.367
+lifestyle,deduplicated,DNABERT-2-117M,64.41,0.203
 lifestyle,deduplicated,VirusT5,57.68,0.143
 lifestyle,deduplicated,Vinas-BERT,68.56,0.756
