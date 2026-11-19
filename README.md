@@ -1,4 +1,4 @@
-# Vinas: Learning the language of viral coding sequences
+# Mining the viral mRNA language with Vinas
 
 This repository contains the official implementation of **Vinas**, a
 foundation-model framework for learning from viral coding sequences. Vinas
