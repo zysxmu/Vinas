@@ -31,9 +31,7 @@ pip install -r vinas_gpt/requirements-server.txt
 | `source/` | Vinas-BERT architecture, data loader and pre-training entry point |
 | `data_processing/` | Viral CDS and taxonomic-context preprocessing |
 | `vinas_gpt/` | Vinas-GPT pre-training, fine-tuning, generation and tests |
-| `paper/` | Manuscript result tables, analysis code and Figure 2 plotting script |
 | `MODEL_WEIGHTS.md` | Checkpoint identities and SHA-256 digests |
-| `REPRODUCIBILITY.md` | Reproduction commands and release checklist |
 
 ## Vinas-BERT pre-training
 
@@ -109,24 +107,19 @@ The model architecture and the two-stage training protocol are described in
 
 ## Viral sequence generation
 
-The Figure 1 generation workflow samples realm-stratified viral coding
-sequences from a Vinas-GPT checkpoint:
+Vinas-GPT can sample realm-stratified viral coding sequences from a checkpoint:
 
 ```bash
 cd vinas_gpt
 
-CUDA_VISIBLE_DEVICES=0 python scripts/generate_figure1_sequences.py \
+CUDA_VISIBLE_DEVICES=0 python scripts/generate_sequences.py \
   --checkpoint /path/to/vinas_gpt_checkpoint.pt \
   --meta /path/to/meta.pkl \
   --taxonomy-data /path/to/pretraining_taxonomy.csv \
-  --output-dir artifacts/figure1/generated \
+  --output-dir artifacts/generated \
   --samples-per-realm 100 \
   --device cuda
 ```
-
-Natural and nucleotide-scrambled controls are prepared with
-`scripts/prepare_figure1_controls.py`. The ESMFold evaluation entry point is
-`scripts/run_figure1_esmfold.py`.
 
 ## Checkpoints
 
@@ -135,22 +128,7 @@ The verified Vinas-BERT and Vinas-GPT base-checkpoint identities are listed in
 because of their size. Download locations and task-specific checkpoint
 manifests will be added with the final model archive.
 
-## Manuscript analyses
-
-Selected aggregate results and their data sources are documented in
-[`paper/README.md`](paper/README.md). Figure 2 can be regenerated from the
-included tables:
-
-```bash
-cd paper
-pip install -r requirements.txt
-python figure2.py
-```
-
-The frozen-feature Vinas-GPT annotation analysis is in
-`paper/analysis/vinas_gpt_annotation/`.
-
-## Reproducibility
+## Tests
 
 The repository includes data-pipeline and checkpoint-transfer regression tests:
 
@@ -159,9 +137,6 @@ cd vinas_gpt
 python -m unittest discover -s tests -v
 ```
 
-See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for the code-to-result map and
-the remaining model and data release items.
-
 ## Citation
 
 Citation metadata are provided in [`CITATION.cff`](CITATION.cff).
@@ -169,8 +144,7 @@ Citation metadata are provided in [`CITATION.cff`](CITATION.cff).
 ## Acknowledgements
 
 The Vinas-GPT implementation builds on the original GPTVirus codebase. The
-corresponding MIT license is retained in `vinas_gpt/LICENSE`. Dataset-specific
-citations for the manuscript benchmarks are listed in `paper/README.md`.
+corresponding MIT license is retained in `vinas_gpt/LICENSE`.
 
 ## Issues
 
