@@ -9,7 +9,7 @@ viral coding sequences and incorporates taxonomic context during pre-training.
 | --- | --- |
 | `source/` | Model architecture, data loader and pre-training entry point |
 | `data_processing/` | Viral CDS and taxonomic-context preprocessing |
-| `data/` | Species mappings, metadata and taxonomic embeddings |
+| `data/` | Species mappings and metadata used to build taxonomic embeddings |
 | `requirements.txt` | Python dependencies |
 
 ## Environment
@@ -48,6 +48,10 @@ python data_processing/process_data_class2rna_memEffi.py \
   data/output_step3.json \
   --tmp_dir data/tmp_class_data
 ```
+
+`extract_taxo_embeddings.py` generates `species_embeddings_biobert.pt` and
+`species_embeddings_scibert.pt` locally. These derived binary files are not
+stored in Git.
 
 ## Pre-training
 
