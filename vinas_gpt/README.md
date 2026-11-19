@@ -10,7 +10,7 @@ Vinas-GPT is the species-conditioned autoregressive component of Vinas. The prod
 - `train_virus_sft.py`: supervised fine-tuning entry point.
 - `gptvirus_data.py`: shared vocabulary and data utilities.
 - `config/`: production pre-training and fine-tuning configurations.
-- `scripts/`: data preparation, Figure 1 sequence controls, validation and launch scripts.
+- `scripts/`: data preparation, sequence generation, validation and launch scripts.
 - `tests/`: data-pipeline and checkpoint-transfer tests.
 
 ## Data preparation
@@ -42,16 +42,16 @@ Run the unit tests from this directory:
 python -m unittest discover -s tests -v
 ```
 
-The Figure 1 generation and control workflows are provided in
-`scripts/generate_figure1_sequences.py`, `scripts/prepare_figure1_controls.py`
-and `scripts/run_figure1_esmfold.py`.
+## Sequence generation
+
+Generate realm-stratified viral coding sequences from a Vinas-GPT checkpoint:
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 python scripts/generate_figure1_sequences.py \
+CUDA_VISIBLE_DEVICES=0 python scripts/generate_sequences.py \
   --checkpoint /path/to/vinas_gpt_checkpoint.pt \
   --meta /path/to/meta.pkl \
   --taxonomy-data /path/to/pretraining_taxonomy.csv \
-  --output-dir artifacts/figure1/generated \
+  --output-dir artifacts/generated \
   --samples-per-realm 100 \
   --device cuda
 ```
