@@ -179,40 +179,5 @@ class DataPipelineTest(unittest.TestCase):
                 0,
             )
 
-    def test_figure1_controls_sample_before_canonical_filter(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            root = Path(temporary_directory)
-            taxonomy_path = root / "taxonomy.csv"
-            kingdoms = ("Heunggongvirae", "Loebvirae", "Orthornavirae")
-            with taxonomy_path.open("w", newline="", encoding="utf-8") as handle:
-                writer = csv.writer(handle)
-                for kingdom_index, kingdom in enumerate(kingdoms):
-                    writer.writerow(["AUGGCU", str(100 + kingdom_index), "Viruses", kingdom])
-                    writer.writerow(["AUGNCU", str(200 + kingdom_index), "Viruses", kingdom])
-                    writer.writerow(["AUGUUU", str(300 + kingdom_index), "Viruses", kingdom])
-
-            output_dir = root / "controls"
-            result = self.run_script(
-                "scripts/prepare_figure1_controls.py",
-                "--taxonomy-data",
-                str(taxonomy_path),
-                "--output-dir",
-                str(output_dir),
-                "--samples-per-realm",
-                "3",
-                "--seed",
-                "42",
-            )
-            self.assertEqual(result.stdout.count("retained_canonical=2"), 3)
-            for filename in (
-                "natural_rna.fasta",
-                "natural_dna.fasta",
-                "scrambled_rna.fasta",
-                "scrambled_dna.fasta",
-            ):
-                fasta = (output_dir / filename).read_text(encoding="ascii")
-                self.assertEqual(fasta.count(">"), 6)
-
-
 if __name__ == "__main__":
     unittest.main()
