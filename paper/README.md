@@ -5,6 +5,7 @@ This directory contains aggregate results and a figure script associated with *L
 - `data/figure2_summary.csv` and `data/figure2_splits.csv` contain Figure 2 accuracy summaries and split-level results.
 - `data/figure5_annotation.csv`, `data/figure5_ranking.csv` and `data/figure5_aav2.csv` contain selected aggregate Figure 5 results.
 - `figure2.py` draws Figure 2 from its aggregate tables. It requires Python, NumPy, Matplotlib and Pillow; run `python figure2.py` from this directory. Outputs are written to `output/`.
+- `analysis/vinas_gpt_annotation/` contains the frozen-feature annotation analysis used for the supplementary Vinas-GPT results.
 
 Figure 2 standard deviations summarize three split seeds. The two original sequence-source fits that reached the iteration limit were checked separately; the model ranking was unchanged. Figure 5 contamination labels describe the source contig, while the classifier input is a single coding sequence. Full ESM in the ranking comparison uses additional features and a historical alternative training scheme. The AAV2 CMV and Rep production measurements are from two libraries in the same study.
 
