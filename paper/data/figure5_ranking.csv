@@ -1,7 +1,0 @@
-model,hit_at_1,hit_at_3,hit_at_5,host_count
-ESM-RBP,40,64,68,200
-Vinas-BERT RBP,42,61,72,200
-ESM-RBP + composition,46,61,72,200
-ESM-RBP + DNABERT-2,45,61,73,200
-Full ESM,46,68,72,200
-ESM-RBP + Vinas-BERT,40,62,75,200
